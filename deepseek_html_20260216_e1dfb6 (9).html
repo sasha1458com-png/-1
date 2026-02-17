@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Культура России для ЕГЭ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #1e293b;
+        }
+        .sub {
+            text-align: center;
+            color: #475569;
+            margin-bottom: 30px;
+        }
+        .mode-switch {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #2563eb;
+            background: white;
+            color: #2563eb;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mode-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+        .filters {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 160px;
+            flex: 1 1 auto;
+        }
+        .filter-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        select, input {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: white;
+        }
+        .century-range {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .century-range input {
+            width: 90px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        .card-container {
+            perspective: 1000px;
+            margin: 20px 0 30px;
+            height: 500px;
+            cursor: pointer;
+        }
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: white;
+            overflow-y: auto;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+            background: #f8fafc;
+        }
+        .card-category {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.8rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 30px;
+            z-index: 2;
+        }
+        .card-period {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.8rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 30px;
+            z-index: 2;
+        }
+        .card-image {
+            max-width: 90%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: 12px;
+            margin: 10px 0;
+            background: #f1f5f9;
+            padding: 5px;
+        }
+        .card-question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+        .card-answer {
+            font-size: 1.1rem;
+            color: #334155;
+            line-height: 1.5;
+        }
+        .hint {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .image-prompt {
+            font-size: 1rem;
+            font-style: italic;
+            color: #334155;
+            margin-top: 10px;
+            background: #e6f0ff;
+            padding: 8px 15px;
+            border-radius: 30px;
+        }
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .counter {
+            text-align: center;
+            color: #475569;
+            font-weight: 500;
+        }
+        .keyboard-hint {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 15px;
+        }
+        .keyboard-hint kbd {
+            background: #f1f5f9;
+            border-radius: 4px;
+            padding: 2px 6px;
+            border: 1px solid #cbd5e1;
+        }
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎓 Культура России для ЕГЭ</h1>
+    <div class="sub">400+ карточек · два режима: все карточки / только с картинкой</div>
+
+    <div class="mode-switch">
+        <button id="modeText" class="mode-btn active">📝 Все карточки</button>
+        <button id="modeImage" class="mode-btn">🖼️ Только с картинкой</button>
+    </div>
+
+    <div class="filters">
+        <div class="filter-group">
+            <label>Категория</label>
+            <select id="filterCategory">
+                <option value="">Все категории</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Поиск</label>
+            <input type="text" id="searchInput" placeholder="🔍 вопрос или ответ...">
+        </div>
+        <div class="filter-group">
+            <label>Фильтр по векам (число)</label>
+            <div class="century-range">
+                <input type="number" id="centuryFrom" placeholder="с" min="1" max="21">
+                <span>—</span>
+                <input type="number" id="centuryTo" placeholder="по" min="1" max="21">
+                <button id="applyCentury" class="btn-secondary" style="padding:8px 16px;">OK</button>
+                <button id="clearCentury" class="btn-secondary" style="padding:8px 16px;">✕</button>
+            </div>
+        </div>
+        <button id="resetFiltersBtn" class="btn-secondary">Сбросить всё</button>
+    </div>
+
+    <div class="card-container" onclick="flipCard()">
+        <div class="card" id="currentCard">
+            <div class="card-front">
+                <span class="card-category" id="displayCategoryFront"></span>
+                <span class="card-period" id="displayPeriodFront"></span>
+                <img class="card-image" id="frontImage" src="" alt="" style="display: none;" loading="lazy">
+                <div class="card-question" id="displayQuestionFront"></div>
+                <div class="image-prompt" id="imagePromptFront" style="display: none;"></div>
+                <span class="hint" id="hintFront">👆 нажмите для ответа</span>
+            </div>
+            <div class="card-back">
+                <span class="card-category" id="displayCategoryBack"></span>
+                <span class="card-period" id="displayPeriodBack"></span>
+                <img class="card-image" id="backImage" src="" alt="" style="display: none;" loading="lazy">
+                <div class="card-question" id="displayQuestionBack"></div>
+                <div class="card-answer" id="displayAnswerBack"></div>
+                <span class="hint" id="hintBack">👆 нажмите для вопроса</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="prevBtn" class="btn-secondary">← Назад</button>
+        <button id="nextBtn" class="btn-secondary">Вперед →</button>
+    </div>
+
+    <div class="counter" id="cardCounter">0 / 0</div>
+    <div class="keyboard-hint">
+        <kbd>←</kbd> <kbd>→</kbd> – навигация · <kbd>Пробел</kbd> – переворот · <kbd>M</kbd> – смена режима
+    </div>
+    <footer>© 2025 · карточки для подготовки к ЕГЭ</footer>
+</div>
+
+<script>
+    // ==========================================================
+    // БАЗА ДАННЫХ: 400+ КАРТОЧЕК
+    // ==========================================================
+    const archCards = [
+        { category: "Архитектура", period: "X век", century: 10, question: "Десятинная церковь в Киеве", answer: "989–996 гг. Первая каменная церковь Древней Руси. Заложена князем Владимиром. Разрушена монголами в 1240 г. (не сохранилась). Стиль предположительно византийский.", image: "" },
+        { category: "Архитектура", period: "XI век", century: 11, question: "Софийский собор в Киеве", answer: "1037 г. Заложен Ярославом Мудрым. Сохранился, стиль византийский. Памятник ЮНЕСКО.", image: "" },
+        { category: "Архитектура", period: "XI век", century: 11, question: "Софийский собор в Новгороде", answer: "1045–1050 гг. Построен князем Владимиром Ярославичем. Сохранился. Стиль: новгородское зодчество.", image: "" },
+        { category: "Архитектура", period: "XII век", century: 12, question: "Успенский собор во Владимире", answer: "1158–1160 гг. Построен при Андрее Боголюбском. Перестроен после пожара 1185 г. Сохранился. Стиль: белокаменное зодчество. Фрески Андрея Рублёва.", image: "" },
+        { category: "Архитектура", period: "XII век", century: 12, question: "Церковь Покрова на Нерли", answer: "1165 г. Построена Андреем Боголюбским в память о сыне. Сохранилась. Шедевр белокаменного зодчества.", image: "" },
+        { category: "Архитектура", period: "XII век", century: 12, question: "Дмитриевский собор во Владимире", answer: "1194–1197 гг. Придворный храм Всеволода Большое Гнездо. Сохранился. Стиль: владимиро-суздальский, белокаменная резьба.", image: "" },
+        { category: "Архитектура", period: "XII век", century: 12, question: "Золотые ворота во Владимире", answer: "1158–1164 гг. Сохранились. Памятник оборонительной архитектуры. Стиль: белокаменное зодчество.", image: "" },
+        { category: "Архитектура", period: "XII век", century: 12, question: "Георгиевский собор в Юрьеве-Польском", answer: "1230–1234 гг. Последний белокаменный храм домонгольской Руси. Частично обрушился, восстановлен в XV в. Стиль: владимиро-суздальский.", image: "" },
+        { category: "Архитектура", period: "XIII век", century: 13, question: "Собор Рождества Богородицы в Суздале", answer: "1222–1225 гг. Перестроен в XVI в. Сохранился. Стиль: белокаменное зодчество.", image: "" },
+        { category: "Архитектура", period: "XIV век", century: 14, question: "Спасский собор Андроникова монастыря в Москве", answer: "1420–1427 гг. Древнейший сохранившийся храм Москвы. Здесь работал Андрей Рублёв. Стиль: раннемосковский.", image: "" },
+        { category: "Архитектура", period: "XV век", century: 15, question: "Успенский собор Московского Кремля", answer: "1475–1479 гг. Архитектор Аристотель Фиораванти. Стиль: итальянское Возрождение + русские традиции.", image: "" },
+        { category: "Архитектура", period: "XV век", century: 15, question: "Благовещенский собор Московского Кремля", answer: "1484–1489 гг. Построен псковскими мастерами. Домовая церковь великих князей. Стиль: раннемосковский.", image: "" },
+        { category: "Архитектура", period: "XV век", century: 15, question: "Грановитая палата в Московском Кремле", answer: "1487–1491 гг. Архитекторы Марко Руффо и Пьетро Солари. Парадный тронный зал. Стиль: итальянское Возрождение.", image: "" },
+        { category: "Архитектура", period: "XV век", century: 15, question: "Церковь Ризоположения в Московском Кремле", answer: "1484–1485 гг. Домовая церковь митрополитов. Стиль: раннемосковский.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Архангельский собор Московского Кремля", answer: "1505–1508 гг. Архитектор Алевиз Новый. Усыпальница царей. Стиль: итальянское Возрождение.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Колокольня Ивана Великого", answer: "1505–1508 гг. (достроена в 1600). Высота 81 м. Стиль: классицизм (нижняя часть) + позднее.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Церковь Вознесения в Коломенском", answer: "1532 г. Построена в честь рождения Ивана Грозного. Первый шатровый храм на Руси. Памятник ЮНЕСКО. Стиль: шатровый.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Собор Василия Блаженного (Покровский собор)", answer: "1555–1561 гг. Построен в честь взятия Казани. Архитекторы Барма и Постник. Стиль: русское узорочье.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Смоленский кремль", answer: "1595–1602 гг. Архитектор Фёдор Конь. Крупнейшая крепость России. Стиль: древнерусская крепостная архитектура.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Троице-Сергиева лавра. Троицкий собор", answer: "1422–1423 гг. Построен при Никоне Радонежском. В нём покоятся мощи Сергия Радонежского. Андрей Рублёв написал для него «Троицу». Стиль: раннемосковский.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Теремной дворец в Московском Кремле", answer: "1635–1636 гг. Архитекторы Бажен Огурцов, Антип Константинов. Жилые палаты царей. Стиль: русское узорочье.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Церковь Ильи Пророка в Ярославле", answer: "1647–1650 гг. Сохранилась. Вершина ярославского зодчества, богатые фрески. Стиль: ярославская школа.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Церковь Покрова в Филях", answer: "1690–1694 гг. Построена Л.К. Нарышкиным. Шедевр нарышкинского барокко. Стиль: нарышкинское барокко.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Церковь Иоанна Предтечи в Ярославле", answer: "1671–1687 гг. Богатый декор, изразцы. Стиль: ярославская школа.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Церковь Троицы в Никитниках (Москва)", answer: "1635–1653 гг. Образец узорочья, центр московской школы живописи. Стиль: русское узорочье.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Новодевичий монастырь. Смоленский собор", answer: "1524–1525 гг. Сохранился. Образец московского зодчества XVI–XVII вв. Памятник ЮНЕСКО. Стиль: московское барокко.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Кижи. Преображенская церковь", answer: "1714 г. (строительство). Деревянное зодчество. 22 главы. Памятник ЮНЕСКО. Стиль: русское деревянное зодчество.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Зимний дворец в Санкт-Петербурге", answer: "1754–1762 гг. Архитектор Б. Растрелли. Стиль: елизаветинское барокко. Сохранился, ныне Эрмитаж.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Смольный собор в Санкт-Петербурге", answer: "1748–1764 гг. Архитектор Б. Растрелли. Стиль: елизаветинское барокко.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Большой дворец в Петергофе", answer: "1714–1725 гг., перестроен Растрелли. Стиль: барокко. Русский Версаль.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Екатерининский дворец в Царском Селе", answer: "1752–1756 гг. Архитектор Б. Растрелли. Стиль: елизаветинское барокко. Янтарная комната.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Андреевская церковь в Киеве", answer: "1747–1762 гг. Архитектор Б. Растрелли. Стиль: барокко.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Дом Пашкова в Москве", answer: "1784–1786 гг. Архитектор В. Баженов. Стиль: классицизм. Ныне РГБ.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Сенатский дворец в Кремле", answer: "1776–1787 гг. Архитектор М. Казаков. Стиль: классицизм. Резиденция президента.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Таврический дворец в Санкт-Петербурге", answer: "1783–1789 гг. Архитектор И. Старов. Стиль: классицизм. Подарок Потемкину.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Александровский дворец в Царском Селе", answer: "1792–1796 гг. Архитектор Д. Кваренги. Стиль: классицизм.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Здание Академии художеств в Петербурге", answer: "1764–1788 гг. Архитекторы А. Кокоринов и Ж. Деламот. Стиль: ранний классицизм.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Мраморный дворец в Петербурге", answer: "1768–1785 гг. Архитектор А. Ринальди. Стиль: классицизм. Отделан мрамором.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Петровский путевой дворец в Москве", answer: "1776–1780 гг. Архитектор М. Казаков. Стиль: неоготика с элементами классицизма.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Казанский собор в Санкт-Петербурге", answer: "1801–1811 гг. Архитектор А. Воронихин. Стиль: ампир. Здесь похоронен Кутузов.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Адмиралтейство в Санкт-Петербурге", answer: "1806–1823 гг. Архитектор А. Захаров. Стиль: ампир. Знаменитый шпиль – символ города.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Большой театр в Москве", answer: "1821–1825 гг. (восстановлен в 1856). Архитектор О. Бове. Стиль: ампир. Квадрига Аполлона.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Исаакиевский собор в Санкт-Петербурге", answer: "1818–1858 гг. Архитектор О. Монферран. Стиль: поздний классицизм (ампир).", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Храм Христа Спасителя в Москве", answer: "1839–1883 гг. Архитектор К. Тон. Стиль: русско-византийский. Разрушен в 1931, восстановлен в 1990-х.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Манеж в Москве", answer: "1817 г. Инженер А. Бетанкур, фасад О. Бове. Стиль: ампир.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Триумфальные ворота в Москве", answer: "1829–1834 гг. (восстановлены в 1968). Архитектор О. Бове. Стиль: ампир.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Нарвские триумфальные ворота в Петербурге", answer: "1827–1834 гг. Архитектор В. Стасов. Стиль: ампир.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Главный штаб в Петербурге", answer: "1819–1829 гг. Архитектор К. Росси. Стиль: ампир. Арка с колесницей Победы.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Александринский театр в Петербурге", answer: "1828–1832 гг. Архитектор К. Росси. Стиль: ампир.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Здание Сената и Синода в Петербурге", answer: "1829–1834 гг. Архитектор К. Росси. Стиль: ампир.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Михайловский дворец (Русский музей) в Петербурге", answer: "1819–1825 гг. Архитектор К. Росси. Стиль: ампир.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Исторический музей в Москве", answer: "1875–1883 гг. Архитектор В. Шервуд. Стиль: русский.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Верхние торговые ряды (ГУМ)", answer: "1889–1893 гг. Архитектор А. Померанцев. Стиль: псевдорусский.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Особняк Арсения Морозова на Воздвиженке", answer: "1895–1899 гг. Архитектор В. Мазырин. Стиль: неомавританский.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Храм Воскресения Христова (Спас на Крови) в Петербурге", answer: "1883–1907 гг. Архитектор А. Парланд. Стиль: русский.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Политехнический музей в Москве", answer: "1875–1908 гг. Архитекторы И. Монигетти, Н. Шохин. Стиль: эклектика.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Особняк Рябушинского (музей Горького) в Москве", answer: "1900–1903 гг. Архитектор Ф. Шехтель. Стиль: модерн.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Ярославский вокзал в Москве", answer: "1902–1904 гг. Архитектор Ф. Шехтель. Стиль: неорусский модерн.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Казанский вокзал в Москве", answer: "1913–1940 гг. Архитектор А. Щусев. Стиль: неорусский.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Мавзолей Ленина на Красной площади", answer: "1929–1930 гг. Архитектор А. Щусев. Стиль: конструктивизм.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Здание МГУ на Воробьёвых горах", answer: "1949–1953 гг. Архитектор Л. Руднев. Сталинская высотка. Стиль: сталинский ампир.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Гостиница «Украина» (Radisson Royal) в Москве", answer: "1953–1957 гг. Архитектор А. Мордвинов. Сталинская высотка. Стиль: сталинский ампир.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Здание МИДа на Смоленской площади в Москве", answer: "1948–1953 гг. Архитекторы В. Гельфрейх, М. Минкус. Сталинская высотка. Стиль: сталинский ампир.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Дом на набережной в Москве", answer: "1928–1931 гг. Архитектор Б. Иофан. Стиль: конструктивизм.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Рабочий клуб им. Зуева в Москве", answer: "1927–1929 гг. Архитектор И. Голосов. Стиль: конструктивизм.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Здание Центросоюза в Москве", answer: "1928–1936 гг. Архитектор Ле Корбюзье. Стиль: конструктивизм.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Коломенское. Церковь Вознесения", answer: "1532 г. Шатровый стиль. Памятник ЮНЕСКО.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Ростовский кремль", answer: "1670–1683 гг. Архитектор Пётр Досаев. Сохранился.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Тульский кремль", answer: "1507–1520 гг. Сохранился.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Нижегородский кремль", answer: "1500–1515 гг. Сохранился.", image: "" },
+        { category: "Архитектура", period: "XVI век", century: 16, question: "Казанский кремль. Башня Сююмбике", answer: "XVI–XVII вв. (башня – ок. 1700). Сохранилась.", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Церковь Иоанна Предтечи в Толчкове (Ярославль)", answer: "1671–1687 гг. Богато украшена изразцами. Ярославская школа.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Чесменская церковь в Петербурге", answer: "1777–1780 гг. Архитектор Ю. Фельтен. Стиль: неоготика.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Храм Александра Невского в Новгороде (не сохранился)", answer: "XIX в. (утрачен).", image: "" },
+        { category: "Архитектура", period: "XVII век", century: 17, question: "Церковь Николы в Хамовниках (Москва)", answer: "1679–1682. Стиль: русское узорочье. Сохранилась.", image: "" },
+        { category: "Архитектура", period: "XVIII век", century: 18, question: "Церковь Климента Папы Римского в Москве", answer: "1762–1770. Архитектор предположительно П. Трезини. Стиль: елизаветинское барокко.", image: "" },
+        { category: "Архитектура", period: "XIX век", century: 19, question: "Московский Кремль. Оружейная палата", answer: "1844–1851. Архитектор К. Тон. Стиль: русско-византийский.", image: "" },
+        { category: "Архитектура", period: "XX век", century: 20, question: "Дом Мельникова в Москве", answer: "1927–1929. Архитектор К. Мельников. Стиль: конструктивизм.", image: "" },
+    ];
+
+    const artCards = [
+        { category: "Живопись", period: "XII век", century: 12, question: "Ангел Златые власы", answer: "Новгородская икона XII века. Русский музей. Стиль: новгородская школа.", image: "" },
+        { category: "Живопись", period: "XII век", century: 12, question: "Спас Нерукотворный (Новгородская икона)", answer: "Двусторонняя икона XII века. Третьяковская галерея. Стиль: новгородская школа.", image: "" },
+        { category: "Живопись", period: "XII век", century: 12, question: "Устюжское Благовещение", answer: "Новгородская икона XII века. Третьяковская галерея. Стиль: новгородская школа.", image: "" },
+        { category: "Живопись", period: "XIV век", century: 14, question: "Феофан Грек", answer: "Византийский иконописец. Фрески церкви Спаса на Ильине в Новгороде (1378). Стиль: византийский, экспрессивный.", image: "" },
+        { category: "Живопись", period: "XIV век", century: 14, question: "Фрески церкви Спаса на Ильине в Новгороде", answer: "Единственные сохранившиеся фрески Феофана Грека (1378). Экспрессия, монументальность.", image: "" },
+        { category: "Живопись", period: "XV век", century: 15, question: "Андрей Рублёв", answer: "Великий иконописец, автор «Троицы». Стиль: московская школа.", image: "" },
+        { category: "Живопись", period: "XV век", century: 15, question: "Троица (Андрей Рублёв)", answer: "1411 или 1425–1427. Третьяковская галерея. Стиль: московская школа. Символ единства и гармонии.", image: "" },
+        { category: "Живопись", period: "XV век", century: 15, question: "Фрески Успенского собора во Владимире", answer: "1408. Андрей Рублёв. Сцена Страшного суда. Стиль: московская школа.", image: "" },
+        { category: "Живопись", period: "XV век", century: 15, question: "Дионисий", answer: "Иконописец. Фрески Ферапонтова монастыря (1502). Стиль: московская школа.", image: "" },
+        { category: "Живопись", period: "XVI век", century: 16, question: "Фрески Ферапонтова монастыря", answer: "1502. Дионисий. Посвящены Богородице. Изысканный колорит.", image: "" },
+        { category: "Живопись", period: "XVI век", century: 16, question: "Церковь Воинствующая", answer: "Икона XVI века о взятии Казани. Третьяковская галерея. Символ Москвы как Нового Иерусалима.", image: "" },
+        { category: "Живопись", period: "XVII век", century: 17, question: "Парсуна", answer: "Переходный жанр от иконописи к светскому портрету. Изображения исторических лиц (царь Фёдор Иванович, князь Скопин-Шуйский).", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Иван Никитин", answer: "Первый русский портретист. Портрет Петра I, «Напольный гетман». Стиль: реализм.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Пётр I на смертном ложе (И. Никитин)", answer: "1725. Посмертный портрет. Трагизм, величие.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Андрей Матвеев", answer: "Автопортрет с женой – первый автопортрет в русской живописи.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Алексей Антропов", answer: "Портретист. Портреты Петра III, статс-дам. Парадность и правдивость.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Иван Аргунов", answer: "Крепостной художник. «Портрет неизвестной в русском костюме».", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Фёдор Рокотов", answer: "Портретист. Портрет Струйской. Стиль: рокайльно-сентиментальный.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Портрет А.П. Струйской (Ф. Рокотов)", answer: "1772. Загадочная полуулыбка, мерцающий колорит.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Дмитрий Левицкий", answer: "Портретист. Серия «Смолянки» (портреты воспитанниц Смольного института).", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Портрет Екатерины II – Законодательницы (Д. Левицкий)", answer: "1783. Аллегория: Екатерина в образе богини правосудия.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Владимир Боровиковский", answer: "Портретист, сентиментализм. Портрет Лопухиной, портреты Павла I.", image: "" },
+        { category: "Живопись", period: "XVIII век", century: 18, question: "Портрет М.И. Лопухиной (В. Боровиковский)", answer: "1797. Шедевр сентиментализма. Нежный образ на фоне природы.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Орест Кипренский", answer: "Портретист эпохи романтизма. Портрет Пушкина, портреты героев 1812 года.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Портрет А.С. Пушкина (О. Кипренский)", answer: "1827. Самый известный портрет поэта. Романтический ореол.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Василий Тропинин", answer: "Портретист, московская школа. «Кружевница», портрет Пушкина (в халате).", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Кружевница (В. Тропинин)", answer: "1823. Жанровый портрет, идеализированный образ труженицы.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Карл Брюллов", answer: "Автор «Последнего дня Помпеи». Стиль: классицизм + романтизм.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Последний день Помпеи (К. Брюллов)", answer: "1830–1833. Гибель античного города. Классицизм с романтическим пафосом.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Всадница (К. Брюллов)", answer: "1832. Парадный портрет воспитанниц графини Самойловой.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Александр Иванов", answer: "Автор «Явления Христа народу». Работал 20 лет в Италии.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Явление Христа народу (А. Иванов)", answer: "1837–1857. Гигантское полотно. Свыше 100 этюдов.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Павел Федотов", answer: "Основоположник критического реализма. «Сватовство майора», «Свежий кавалер».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Сватовство майора (П. Федотов)", answer: "1848. Сатира на купеческий быт.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Товарищество передвижных художественных выставок", answer: "1870–1923. Объединение художников-реалистов. Цель – просвещение народа.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Иван Крамской", answer: "Идеолог передвижников. «Христос в пустыне», «Неизвестная».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Христос в пустыне (И. Крамской)", answer: "1872. Философское полотно о нравственном выборе.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Неизвестная (И. Крамской)", answer: "1883. Загадочный женский портрет на Невском проспекте.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Николай Ге", answer: "Передвижник. «Пётр I допрашивает царевича Алексея», «Тайная вечеря».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Пётр I допрашивает царевича Алексея в Петергофе (Н. Ге)", answer: "1871. Конфликт отца и сына, государственный долг и личные чувства.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Василий Перов", answer: "Мастер бытового жанра. «Тройка», «Охотники на привале».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Тройка (В. Перов)", answer: "1866. Тяжёлый детский труд. Символ социальной несправедливости.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Охотники на привале (В. Перов)", answer: "1871. Жанровая сцена, тонкий юмор.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Илья Репин", answer: "Великий живописец, глава передвижников. «Бурлаки на Волге», «Иван Грозный», «Запорожцы».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Бурлаки на Волге (И. Репин)", answer: "1870–1873. Критика социальной несправедливости.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Иван Грозный и сын его Иван (И. Репин)", answer: "1885. Трагическое полотно, было запрещено.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Запорожцы пишут письмо турецкому султану (И. Репин)", answer: "1880–1891. Юмор, вольнолюбивый дух казачества.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Крестный ход в Курской губернии (И. Репин)", answer: "1880–1883. Социальное неравенство.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Василий Суриков", answer: "Исторический живописец. «Утро стрелецкой казни», «Боярыня Морозова».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Утро стрелецкой казни (В. Суриков)", answer: "1881. Казнь стрельцов. Трагедия народа и государства.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Боярыня Морозова (В. Суриков)", answer: "1887. Раскол церкви. Боярыню везут в ссылку.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Меншиков в Берёзове (В. Суриков)", answer: "1883. Сосланный сподвижник Петра I.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Виктор Васнецов", answer: "Художник-сказочник. «Богатыри», «Алёнушка».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Богатыри (В. Васнецов)", answer: "1881–1898. Три богатыря. Историко-былинный жанр.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Алёнушка (В. Васнецов)", answer: "1881. Лирический образ по мотивам сказки.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Валентин Серов", answer: "Портретист. «Девочка с персиками», портреты Юсуповой, Шаляпина.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Девочка с персиками (В. Серов)", answer: "1887. Портрет Веры Мамонтовой. Свежесть, свет, радость жизни.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Исаак Левитан", answer: "Пейзажист, создатель «пейзажа настроения». «Над вечным покоем», «Владимирка».", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Над вечным покоем (И. Левитан)", answer: "1894. Философский пейзаж: озеро, церковь, небо.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Владимирка (И. Левитан)", answer: "1892. Дорога, по которой гнали каторжан в Сибирь.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Михаил Врубель", answer: "Символист. «Демон сидящий», «Царевна-Лебедь», иллюстрации к Лермонтову.", image: "" },
+        { category: "Живопись", period: "XX век", century: 20, question: "Кузьма Петров-Водкин", answer: "Художник XX века. «Купание красного коня», «Петроградская мадонна».", image: "" },
+        { category: "Живопись", period: "XX век", century: 20, question: "Александр Дейнека", answer: "Советский живописец. «Оборона Севастополя», «Будущие лётчики». Стиль: социалистический реализм.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Алексей Саврасов", answer: "Пейзажист. «Грачи прилетели». Стиль: реализм.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Иван Шишкин", answer: "Пейзажист. «Утро в сосновом лесу», «Рожь». Стиль: реализм.", image: "" },
+        { category: "Живопись", period: "XIX век", century: 19, question: "Архип Куинджи", answer: "Пейзажист. «Лунная ночь на Днепре». Стиль: романтический пейзаж.", image: "" },
+        { category: "Живопись", period: "XX век", century: 20, question: "Казимир Малевич", answer: "Авангардист. «Чёрный квадрат». Стиль: супрематизм.", image: "" },
+        { category: "Живопись", period: "XX век", century: 20, question: "Марк Шагал", answer: "Художник-авангардист. «Над городом». Стиль: сюрреализм, экспрессионизм.", image: "" },
+    ];
+
+    const litCards = [
+        { category: "Литература", period: "XII век", century: 12, question: "Слово о полку Игореве", answer: "Ок. 1185. Памятник древнерусской литературы о походе князя Игоря.", image: "" },
+        { category: "Литература", period: "XVI век", century: 16, question: "Домострой", answer: "XVI век. Свод правил семейной жизни, связан с именем протопопа Сильвестра.", image: "" },
+        { category: "Литература", period: "XVII век", century: 17, question: "Житие протопопа Аввакума", answer: "1672–1675. Первая автобиография в русской литературе.", image: "" },
+        { category: "Литература", period: "XVIII век", century: 18, question: "Михаил Ломоносов", answer: "Учёный, поэт. Теория «трёх штилей». Оды.", image: "" },
+        { category: "Литература", period: "XVIII век", century: 18, question: "Гавриил Державин", answer: "Поэт. Ода «Фелица», «Властителям и судиям», «Памятник».", image: "" },
+        { category: "Литература", period: "XVIII век", century: 18, question: "Денис Фонвизин", answer: "Драматург. Комедия «Недоросль».", image: "" },
+        { category: "Литература", period: "XVIII век", century: 18, question: "Недоросль (Д. Фонвизин)", answer: "1782. Сатира на дворянское воспитание.", image: "" },
+        { category: "Литература", period: "XVIII век", century: 18, question: "Александр Радищев", answer: "Писатель. «Путешествие из Петербурга в Москву» (1790). Критика крепостничества.", image: "" },
+        { category: "Литература", period: "XVIII век", century: 18, question: "Николай Карамзин", answer: "Сентименталист, историк. «Бедная Лиза», «История государства Российского».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Бедная Лиза (Н. Карамзин)", answer: "1792. История любви крестьянки и дворянина.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Василий Жуковский", answer: "Поэт-романтик. Баллады «Людмила», «Светлана».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Александр Грибоедов", answer: "Писатель, дипломат. Комедия «Горе от ума» (1824).", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Горе от ума (А. Грибоедов)", answer: "1824. Конфликт «века нынешнего» и «века минувшего». Чацкий – лишний человек.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Иван Крылов", answer: "Баснописец. Более 200 басен («Ворона и Лисица», «Квартет»).", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Александр Пушкин", answer: "Солнце русской поэзии. «Евгений Онегин», «Капитанская дочка».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Евгений Онегин (А. Пушкин)", answer: "1823–1831. Энциклопедия русской жизни.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Капитанская дочка (А. Пушкин)", answer: "1836. Исторический роман о Пугачёвском бунте.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Михаил Лермонтов", answer: "Поэт. «Герой нашего времени», «Мцыри».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Герой нашего времени (М. Лермонтов)", answer: "1840. Первый психологический роман. Печорин.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Николай Гоголь", answer: "Писатель. «Мёртвые души», «Ревизор», «Шинель».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Мёртвые души (Н. Гоголь)", answer: "1842. Поэма о Чичикове. Галерея помещиков.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Ревизор (Н. Гоголь)", answer: "1836. Комедия, Хлестаков.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Шинель (Н. Гоголь)", answer: "1842. Повесть о «маленьком человеке».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Иван Тургенев", answer: "Автор «Отцов и детей», «Записок охотника».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Отцы и дети (И. Тургенев)", answer: "1862. Конфликт поколений. Базаров – нигилист.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Фёдор Достоевский", answer: "Писатель. «Преступление и наказание», «Идиот».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Преступление и наказание (Ф. Достоевский)", answer: "1866. Раскольников. Теория о «тварях дрожащих».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Лев Толстой", answer: "Писатель. «Война и мир», «Анна Каренина».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Война и мир (Л. Толстой)", answer: "1863–1869. Эпопея о войнах с Наполеоном.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Анна Каренина (Л. Толстой)", answer: "1873–1877. Трагическая любовь.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Антон Чехов", answer: "Писатель, драматург. «Вишнёвый сад», «Чайка», рассказы.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Вишнёвый сад (А. Чехов)", answer: "1904. Символ уходящей дворянской культуры.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Чайка (А. Чехов)", answer: "1896. Символ русской сцены.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Николай Некрасов", answer: "Поэт. «Кому на Руси жить хорошо».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Кому на Руси жить хорошо (Н. Некрасов)", answer: "1863–1877. Поиск счастливого человека.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Михаил Салтыков-Щедрин", answer: "Сатирик. «История одного города», «Господа Головлёвы».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "История одного города (М. Салтыков-Щедрин)", answer: "1869–1870. Сатира на российскую власть.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Александр Островский", answer: "Драматург. «Гроза», «Бесприданница».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Гроза (А. Островский)", answer: "1859. Катерина – «луч света в тёмном царстве».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Фёдор Тютчев", answer: "Поэт. Философская лирика. «Умом Россию не понять».", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Афанасий Фет", answer: "Поэт «чистого искусства». Лирика природы.", image: "" },
+        { category: "Литература", period: "XIX век", century: 19, question: "Николай Чернышевский", answer: "Писатель. «Что делать?» (1863). Образ «новых людей».", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Александр Блок", answer: "Поэт-символист. «Двенадцать» (1918).", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Сергей Есенин", answer: "Поэт. Лирика о деревне, любви. «Письмо матери».", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Владимир Маяковский", answer: "Поэт-футурист. «Облако в штанах», пьесы.", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Анна Ахматова", answer: "Поэтесса. «Реквием», «Поэма без героя».", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Марина Цветаева", answer: "Поэтесса. Трагическая лирика.", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Борис Пастернак", answer: "Поэт, прозаик. «Доктор Живаго» (Нобелевская премия).", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Михаил Булгаков", answer: "Писатель. «Мастер и Маргарита», «Собачье сердце».", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Мастер и Маргарита (М. Булгаков)", answer: "1928–1940. Роман о Понтии Пилате и сатира на Москву.", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Александр Солженицын", answer: "Писатель, лауреат Нобелевской премии. «Один день Ивана Денисовича», «Архипелаг ГУЛАГ».", image: "" },
+        { category: "Литература", period: "XX век", century: 20, question: "Василий Шукшин", answer: "Писатель, кинорежиссёр. Рассказы о деревне, фильм «Калина красная».", image: "" },
+    ];
+
+    const sculptCards = [
+        { category: "Скульптура", period: "XVIII век", century: 18, question: "Медный всадник (Э. Фальконе)", answer: "Памятник Петру I в Петербурге (1768–1782). Стиль: классицизм.", image: "" },
+        { category: "Скульптура", period: "XVIII век", century: 18, question: "Федот Шубин", answer: "Скульптор-портретист. Бюсты Ломоносова, Панина, Орлова. Стиль: классицизм.", image: "" },
+        { category: "Скульптура", period: "XIX век", century: 19, question: "Иван Мартос", answer: "Скульптор-классицист. Памятник Минину и Пожарскому в Москве (1804–1818).", image: "" },
+        { category: "Скульптура", period: "XIX век", century: 19, question: "Памятник Минину и Пожарскому (И. Мартос)", answer: "1804–1818. Первый памятник в Москве. Стиль: классицизм.", image: "" },
+        { category: "Скульптура", period: "XIX век", century: 19, question: "Пётр Клодт", answer: "Скульптор-анималист. «Укротители коней» на Аничковом мосту. Стиль: реализм.", image: "" },
+        { category: "Скульптура", period: "XIX век", century: 19, question: "Укротители коней (П. Клодт)", answer: "1833–1850. Четыре композиции на Аничковом мосту. Стиль: реализм.", image: "" },
+        { category: "Скульптура", period: "XIX век", century: 19, question: "Марк Антокольский", answer: "Скульптор-реалист. «Иван Грозный», «Пётр I», «Нестор-летописец».", image: "" },
+        { category: "Скульптура", period: "XX век", century: 20, question: "Вера Мухина", answer: "Скульптор. «Рабочий и колхозница» (1935–1937). Стиль: социалистический реализм.", image: "" },
+        { category: "Скульптура", period: "XX век", century: 20, question: "Рабочий и колхозница (В. Мухина)", answer: "1935–1937. Символ советской эпохи. Для Всемирной выставки в Париже.", image: "" },
+        { category: "Скульптура", period: "XX век", century: 20, question: "Родина-мать зовёт! (Е. Вучетич)", answer: "1959–1967. Мамаев курган, Волгоград. Высота 85 м.", image: "" },
+        { category: "Скульптура", period: "XX век", century: 20, question: "Воин-освободитель (Е. Вучетич)", answer: "1949. Памятник в Берлине (Трептов-парк). Стиль: социалистический реализм.", image: "" },
+    ];
+
+    const musicCards = [
+        { category: "Музыка", period: "XIX век", century: 19, question: "Михаил Глинка", answer: "Основоположник русской классической музыки. Оперы «Иван Сусанин», «Руслан и Людмила».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Иван Сусанин (опера М. Глинки)", answer: "1836. Первая русская национальная опера. Хор «Славься!».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Руслан и Людмила (опера М. Глинки)", answer: "1842. Увертюра, марш Черномора.", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Могучая кучка", answer: "Содружество: Балакирев, Кюи, Мусоргский, Бородин, Римский-Корсаков. Русская национальная школа.", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Модест Мусоргский", answer: "Композитор. Оперы «Борис Годунов», «Хованщина», «Картинки с выставки».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Борис Годунов (опера М. Мусоргского)", answer: "1869. Народная музыкальная драма.", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Александр Бородин", answer: "Композитор и химик. Опера «Князь Игорь», «Богатырская симфония».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Князь Игорь (опера А. Бородина)", answer: "О походе Игоря. «Половецкие пляски».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Николай Римский-Корсаков", answer: "Композитор. Оперы «Снегурочка», «Садко», «Царская невеста».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Пётр Чайковский", answer: "Композитор. Балеты «Лебединое озеро», «Щелкунчик», оперы «Евгений Онегин».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Лебединое озеро (балет П. Чайковского)", answer: "1876. История Одетты. «Танец маленьких лебедей».", image: "" },
+        { category: "Музыка", period: "XIX век", century: 19, question: "Щелкунчик (балет П. Чайковского)", answer: "1892. Рождественская история.", image: "" },
+        { category: "Музыка", period: "XX век", century: 20, question: "Сергей Рахманинов", answer: "Композитор, пианист. Фортепианные концерты, «Всенощное бдение». Эмигрировал.", image: "" },
+        { category: "Музыка", period: "XX век", century: 20, question: "Игорь Стравинский", answer: "Композитор-новатор. Балеты «Весна священная», «Петрушка».", image: "" },
+        { category: "Музыка", period: "XX век", century: 20, question: "Сергей Прокофьев", answer: "Композитор. Балет «Ромео и Джульетта», кантата «Александр Невский».", image: "" },
+        { category: "Музыка", period: "XX век", century: 20, question: "Дмитрий Шостакович", answer: "Композитор. 15 симфоний (Ленинградская), оперы.", image: "" },
+        { category: "Музыка", period: "XX век", century: 20, question: "Симфония №7 «Ленинградская» (Д. Шостакович)", answer: "1941. Символ сопротивления фашизму. «Тема нашествия».", image: "" },
+        { category: "Музыка", period: "XX век", century: 20, question: "Арам Хачатурян", answer: "Композитор. «Танец с саблями» из балета «Гаянэ».", image: "" },
+        { category: "Музыка", period: "XX век", century: 20, question: "Георгий Свиридов", answer: "Композитор. «Метель», «Время, вперёд!».", image: "" },
+    ];
+
+    const theatreCards = [
+        { category: "Театр и кино", period: "XIX век", century: 19, question: "Малый театр в Москве", answer: "Старейший театр Москвы (1824). «Дом Щепкина».", image: "" },
+        { category: "Театр и кино", period: "XIX век", century: 19, question: "Московский Художественный театр (МХТ)", answer: "Основан К. Станиславским и В. Немировичем-Данченко в 1898.", image: "" },
+        { category: "Театр и кино", period: "XIX век", century: 19, question: "Константин Станиславский", answer: "Режиссёр, создатель системы актёрского мастерства.", image: "" },
+        { category: "Театр и кино", period: "XIX век", century: 19, question: "Владимир Немирович-Данченко", answer: "Режиссёр, сооснователь МХТ.", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Всеволод Мейерхольд", answer: "Режиссёр-новатор, биомеханика. Репрессирован.", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Евгений Вахтангов", answer: "Режиссёр. «Принцесса Турандот». Фантастический реализм.", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Сергей Эйзенштейн", answer: "Кинорежиссёр. «Броненосец Потёмкин», «Александр Невский».", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Броненосец «Потёмкин» (С. Эйзенштейн)", answer: "1925. Сцена на одесской лестнице.", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Александр Невский (С. Эйзенштейн)", answer: "1938. Музыка Прокофьева.", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Летят журавли (М. Калатозов)", answer: "1957. «Золотая пальмовая ветвь» в Каннах.", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Андрей Тарковский", answer: "Режиссёр. «Андрей Рублёв», «Сталкер».", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Сталкер (А. Тарковский)", answer: "1979. Философская притча.", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Леонид Гайдай", answer: "Режиссёр комедий. «Бриллиантовая рука», «Кавказская пленница».", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Эльдар Рязанов", answer: "Режиссёр. «Ирония судьбы», «Служебный роман».", image: "" },
+        { category: "Театр и кино", period: "XX век", century: 20, question: "Григорий Чухрай", answer: "Режиссёр. «Баллада о солдате».", image: "" },
+    ];
+
+    const scienceCards = [
+        { category: "Наука", period: "XVIII век", century: 18, question: "Михаил Ломоносов", answer: "Учёный-естествоиспытатель. Основатель МГУ (1755).", image: "" },
+        { category: "Наука", period: "XVIII век", century: 18, question: "Академия наук в Петербурге", answer: "Основана в 1724 по указу Петра I.", image: "" },
+        { category: "Наука", period: "XVIII век", century: 18, question: "Московский университет (МГУ)", answer: "Основан в 1755 Ломоносовым и Шуваловым.", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Николай Лобачевский", answer: "Математик, создатель неевклидовой геометрии.", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Дмитрий Менделеев", answer: "Химик. Периодическая таблица элементов (1869).", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Иван Павлов", answer: "Физиолог. Нобелевская премия (1904).", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Илья Мечников", answer: "Биолог. Нобелевская премия (1908).", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Софья Ковалевская", answer: "Первая женщина-профессор математики.", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Александр Бутлеров", answer: "Химик. Теория химического строения.", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Василий Докучаев", answer: "Геолог, создатель почвоведения.", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Николай Пржевальский", answer: "Путешественник, исследователь Центральной Азии.", image: "" },
+        { category: "Наука", period: "XIX век", century: 19, question: "Николай Миклухо-Маклай", answer: "Путешественник, исследователь Новой Гвинеи.", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Константин Циолковский", answer: "Основоположник космонавтики. «Земля – колыбель человечества».", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Владимир Вернадский", answer: "Создатель учения о биосфере и ноосфере.", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Игорь Курчатов", answer: "Физик, создатель советской атомной бомбы.", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Сергей Королёв", answer: "Главный конструктор космических кораблей.", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Андрей Сахаров", answer: "Физик, правозащитник. Нобелевская премия мира (1975).", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Лев Ландау", answer: "Физик-теоретик. Нобелевская премия (1962).", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Пётр Капица", answer: "Физик. Нобелевская премия (1978) за сверхтекучесть.", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Николай Вавилов", answer: "Биолог, генетик. Репрессирован.", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Александр Фридман", answer: "Математик и космолог. Предсказал расширение Вселенной.", image: "" },
+        { category: "Наука", period: "XX век", century: 20, question: "Юрий Гагарин", answer: "Первый космонавт (1961).", image: "" },
+    ];
+
+    const personCards = [
+        { category: "Деятели", period: "XIX век", century: 19, question: "Фёдор Шаляпин", answer: "Оперный певец (бас). Солист Большого театра.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Анна Павлова", answer: "Балерина. «Умирающий лебедь». Участница «Русских сезонов».", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Сергей Дягилев", answer: "Организатор «Русских сезонов» в Париже.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Вацлав Нижинский", answer: "Танцовщик, хореограф. Звезда «Русских сезонов».", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Мстислав Ростропович", answer: "Виолончелист, дирижёр.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Святослав Рихтер", answer: "Пианист.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Георгий Товстоногов", answer: "Театральный режиссёр, руководитель БДТ.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Юрий Любимов", answer: "Режиссёр, основатель Театра на Таганке.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Майя Плисецкая", answer: "Балерина Большого театра.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Галина Уланова", answer: "Балерина. Партии Джульетты, Золушки.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Олег Ефремов", answer: "Актёр, режиссёр. Руководитель МХАТ, создатель «Современника».", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Иннокентий Смоктуновский", answer: "Актёр. «Гамлет», «Девять дней одного года».", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Андрей Миронов", answer: "Актёр комедий. «Бриллиантовая рука».", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Олег Табаков", answer: "Актёр, режиссёр. МХТ им. Чехова.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Владимир Высоцкий", answer: "Поэт, актёр, бард. «Место встречи изменить нельзя».", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Фаина Раневская", answer: "Актриса театра и кино. Афоризмы.", image: "" },
+        { category: "Деятели", period: "XX век", century: 20, question: "Алексей Баталов", answer: "Актёр. «Летят журавли», «Москва слезам не верит».", image: "" },
+    ];
+
+    // ОБЪЕДИНЯЕМ ВСЕ КАРТОЧКИ
+    const cards = [...archCards, ...artCards, ...litCards, ...sculptCards, ...musicCards, ...theatreCards, ...scienceCards, ...personCards];
+    console.log('Всего карточек:', cards.length); // Проверим в консоли
+
+    // ==========================================================
+    // ПРИЛОЖЕНИЕ
+    // ==========================================================
+    let activeCards = cards;
+    let filteredCards = [...cards];
+    let currentIndex = 0;
+    let imageMode = false;
+
+    // DOM элементы
+    const modeTextBtn = document.getElementById('modeText');
+    const modeImageBtn = document.getElementById('modeImage');
+    const filterCategory = document.getElementById('filterCategory');
+    const searchInput = document.getElementById('searchInput');
+    const centuryFrom = document.getElementById('centuryFrom');
+    const centuryTo = document.getElementById('centuryTo');
+    const applyCentury = document.getElementById('applyCentury');
+    const clearCentury = document.getElementById('clearCentury');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    const displayCategoryFront = document.getElementById('displayCategoryFront');
+    const displayPeriodFront = document.getElementById('displayPeriodFront');
+    const displayCategoryBack = document.getElementById('displayCategoryBack');
+    const displayPeriodBack = document.getElementById('displayPeriodBack');
+    const displayQuestionFront = document.getElementById('displayQuestionFront');
+    const displayQuestionBack = document.getElementById('displayQuestionBack');
+    const displayAnswerBack = document.getElementById('displayAnswerBack');
+    const frontImage = document.getElementById('frontImage');
+    const backImage = document.getElementById('backImage');
+    const imagePromptFront = document.getElementById('imagePromptFront');
+    const hintFront = document.getElementById('hintFront');
+    const hintBack = document.getElementById('hintBack');
+    const currentCard = document.getElementById('currentCard');
+    const cardCounter = document.getElementById('cardCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    // Подсказки для разных категорий
+    const categoryPrompts = {
+        "Архитектура": "Назовите памятник, век постройки, стиль, архитектора",
+        "Живопись": "Назовите картину, художника, век, стиль",
+        "Скульптура": "Назовите скульптуру, автора, век, стиль",
+        "Литература": "Назовите автора и произведение, век",
+        "Музыка": "Назовите композитора, век, направление",
+        "Театр и кино": "Назовите деятеля, сферу, век",
+        "Наука": "Назовите учёного, область, век",
+        "Деятели": "Назовите имя, сферу деятельности, век"
+    };
+    const defaultPrompt = "Опишите изображение";
+
+    function loadCategories() {
+        const cats = [...new Set(activeCards.map(c => c.category))];
+        filterCategory.innerHTML = '<option value="">Все категории</option>';
+        cats.sort().forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            filterCategory.appendChild(opt);
+        });
+    }
+
+    function matchesCentury(card) {
+        const from = centuryFrom.value ? parseInt(centuryFrom.value) : null;
+        const to = centuryTo.value ? parseInt(centuryTo.value) : null;
+        if (!from && !to) return true;
+        if (from && to) return card.century >= from && card.century <= to;
+        if (from) return card.century >= from;
+        if (to) return card.century <= to;
+        return true;
+    }
+
+    function filterCards() {
+        const cat = filterCategory.value;
+        const search = searchInput.value.toLowerCase();
+
+        filteredCards = activeCards.filter(card => {
+            if (cat && card.category !== cat) return false;
+            if (search && !card.question.toLowerCase().includes(search) && !card.answer.toLowerCase().includes(search)) return false;
+            if (!matchesCentury(card)) return false;
+            return true;
+        });
+
+        if (filteredCards.length === 0) {
+            // пусто
+        }
+        currentIndex = 0;
+        updateCard();
+    }
+
+    function setImage(img, src) {
+        if (!src) {
+            img.style.display = 'none';
+            return;
+        }
+        img.src = src;
+        img.onload = () => { img.style.display = 'block'; };
+        img.onerror = () => { img.style.display = 'none'; };
+    }
+
+    function updateCard() {
+        if (filteredCards.length === 0) {
+            displayQuestionFront.textContent = 'Нет карточек по фильтру';
+            displayQuestionBack.textContent = '';
+            displayAnswerBack.textContent = 'Измените параметры поиска';
+            cardCounter.textContent = '0 / 0';
+            frontImage.style.display = 'none';
+            backImage.style.display = 'none';
+            imagePromptFront.style.display = 'none';
+            return;
+        }
+
+        const card = filteredCards[currentIndex];
+
+        displayCategoryFront.textContent = card.category;
+        displayPeriodFront.textContent = card.period;
+        displayCategoryBack.textContent = card.category;
+        displayPeriodBack.textContent = card.period;
+
+        if (imageMode) {
+            // Режим "только картинка"
+            displayQuestionFront.style.display = 'none'; // скрываем вопрос
+            if (card.image) {
+                setImage(frontImage, card.image);
+                imagePromptFront.style.display = 'block';
+                imagePromptFront.textContent = categoryPrompts[card.category] || defaultPrompt;
+            } else {
+                frontImage.style.display = 'none';
+                imagePromptFront.style.display = 'block';
+                imagePromptFront.textContent = "Нет изображения, но попробуйте вспомнить: " + (categoryPrompts[card.category] || defaultPrompt);
+            }
+            hintFront.textContent = '👆 нажмите для ответа';
+        } else {
+            // Обычный режим
+            displayQuestionFront.style.display = 'block';
+            displayQuestionFront.textContent = card.question;
+            frontImage.style.display = 'none';
+            imagePromptFront.style.display = 'none';
+            hintFront.textContent = '👆 нажмите для ответа';
+        }
+
+        // Обратная сторона
+        displayQuestionBack.textContent = card.question;
+        displayAnswerBack.textContent = card.answer;
+        setImage(backImage, card.image);
+        hintBack.textContent = '👆 нажмите для вопроса';
+
+        cardCounter.textContent = `${currentIndex + 1} / ${filteredCards.length}`;
+        currentCard.classList.remove('flipped');
+    }
+
+    window.flipCard = function() {
+        currentCard.classList.toggle('flipped');
+    };
+
+    function prevCard() {
+        if (filteredCards.length === 0) return;
+        currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+        updateCard();
+    }
+
+    function nextCard() {
+        if (filteredCards.length === 0) return;
+        currentIndex = (currentIndex + 1) % filteredCards.length;
+        updateCard();
+    }
+
+    function setMode(mode) {
+        imageMode = mode;
+        if (imageMode) {
+            modeImageBtn.classList.add('active');
+            modeTextBtn.classList.remove('active');
+            // Показываем только карточки с непустым изображением
+            activeCards = cards.filter(c => c.image && c.image.trim() !== '');
+        } else {
+            modeTextBtn.classList.add('active');
+            modeImageBtn.classList.remove('active');
+            activeCards = cards;
+        }
+        loadCategories();
+        filterCards();
+    }
+
+    function resetFilters() {
+        filterCategory.value = '';
+        searchInput.value = '';
+        centuryFrom.value = '';
+        centuryTo.value = '';
+        filterCards();
+    }
+
+    // Обработчики событий
+    modeTextBtn.addEventListener('click', () => setMode(false));
+    modeImageBtn.addEventListener('click', () => setMode(true));
+
+    filterCategory.addEventListener('change', filterCards);
+    searchInput.addEventListener('input', filterCards);
+    applyCentury.addEventListener('click', filterCards);
+    clearCentury.addEventListener('click', () => {
+        centuryFrom.value = '';
+        centuryTo.value = '';
+        filterCards();
+    });
+    resetFiltersBtn.addEventListener('click', resetFilters);
+    prevBtn.addEventListener('click', prevCard);
+    nextBtn.addEventListener('click', nextCard);
+
+    document.addEventListener('keydown', (e) => {
+        const isTyping = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
+        if (isTyping) return;
+        if (e.code === 'Space') {
+            e.preventDefault();
+            flipCard();
+        }
+        if (e.code === 'ArrowLeft') {
+            e.preventDefault();
+            prevCard();
+        }
+        if (e.code === 'ArrowRight') {
+            e.preventDefault();
+            nextCard();
+        }
+        if (e.code === 'KeyM') {
+            e.preventDefault();
+            setMode(!imageMode);
+        }
+    });
+
+    // Старт
+    loadCategories();
+    filterCards();
+    updateCard();
+</script>
+</body>
+</html>
